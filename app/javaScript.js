@@ -53,7 +53,7 @@ const paddleSizeSettings = {
 };
 
 // Game State
-let paused = false;
+let paused = true;
 let gameEnded = false;
 let gamesWon = { p1: 0, p2: 0 };
 let PADDLE_HEIGHT = 100;
@@ -64,9 +64,6 @@ let PADDLE_P2_X = 770;
 let initialDirection = 1;
 let lastWinner = null;
 let animationFrame = 0;
-
-// Mouse tracking - global
-let mouseY = 0;
 
 // Utils
 function coerceIn(value, min, max) {
@@ -150,31 +147,6 @@ function drawVictoryEffect() {
   ctx.restore();
 }
 
-// Draw mouse cursor indicator
-function drawMouseIndicator() {
-  if (!config.mouseControl || gameEnded) return;
-  
-  const rect = canvas.getBoundingClientRect();
-  const scaleY = CANVAS_HEIGHT / rect.height;
-  const mouseCanvasY = mouseY * scaleY;
-  
-  ctx.save();
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.3)";
-  ctx.setLineDash([5, 5]);
-  ctx.beginPath();
-  ctx.moveTo(0, mouseCanvasY);
-  ctx.lineTo(CANVAS_WIDTH, mouseCanvasY);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  
-  ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
-  ctx.beginPath();
-  ctx.arc(30, mouseCanvasY, 5, 0, Math.PI * 2, true);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
-}
-
 // Input - Keyboard
 window.addEventListener('keydown', function (event) {
   const code = event.code;
@@ -212,14 +184,6 @@ document.addEventListener('mousemove', function (event) {
   const targetY = relativeMouseY * scaleY - PADDLE_HEIGHT / 2;
   
   p1.paddle.setY(targetY);
-  mouseY = relativeMouseY;
-});
-
-// Also track when mouse leaves/enters window
-document.addEventListener('mouseleave', function (event) {
-});
-
-document.addEventListener('mouseenter', function (event) {
 });
 
 // AI Controller
@@ -271,9 +235,17 @@ function Ball() {
     },
     moveToStart: function () {
       this.x = BALL_START_X;
-      this.y = BALL_START_Y;
+      
+      const yRange = CANVAS_HEIGHT * 0.6;
+      const yOffset = CANVAS_HEIGHT * 0.2;
+      this.y = yOffset + Math.random() * yRange;
+      
       this.dx = BALL_START_DX * initialDirection;
-      this.dy = BALL_START_DY;
+      
+      const dyBase = BALL_START_DY;
+      const dyRandom = dyBase * (0.5 + Math.random());
+      const dyDirection = Math.random() > 0.5 ? 1 : -1;
+      this.dy = dyRandom * dyDirection;
     },
     isOutsideOnLeft: function () {
       return this.x + BALL_R < 0;
@@ -471,7 +443,6 @@ function drawState() {
   p2.draw();
   p1.drawGamesWon('p1');
   p2.drawGamesWon('p2');
-  drawMouseIndicator();
   
   if (gameEnded) {
     drawVictoryEffect();
