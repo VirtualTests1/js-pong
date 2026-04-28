@@ -1,104 +1,123 @@
 html,
 body {
-
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
   background-color: lightblue;
   font-family: Arial, sans-serif;
 }
 
+.game-container {
+  display: flex;
+  flex-direction: row;
+  height: 100vh;
+  width: 100vw;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+.settings-panel {
+  background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+  padding: 15px;
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 220px;
+  flex-shrink: 0;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.settings-panel::-webkit-scrollbar {
+  width: 6px;
+}
+
+.settings-panel::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+}
+
+.settings-panel::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 3px;
+}
+
+.game-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
 h3 {
   color: white;
-  font-size: 20px;
-  margin: 10px 0;
+  font-size: 18px;
+  margin: 5px 0;
   text-align: center;
   text-shadow: 1px 1px 2px black, 0 0 25px blue, 0 0 5px darkblue;
 }
 
-h4{
+h4 {
   color: greenyellow;
-  font-size: 30px;
-  margin-left: 20px;
-  padding-left: 0;
-  padding-right: 0;
-  margin-left: auto;
-  margin-right: auto;
-  display: block;
-  width: 800px;
-  text-align:center;
+  font-size: 16px;
+  margin: 5px 0;
+  text-align: center;
   text-shadow: 1px 1px 2px black, 0 0 25px darkcyan, 0 0 5px darkblue;
 }
 
 p {
   color: white;
-  font-size: 18px;
-  margin-left: 20px;
-  padding-left: 0;
-  padding-right: 0;
-  margin-left: auto;
-  margin-right: auto;
-  display: block;
-  width: 800px;
-  text-align:center;
+  font-size: 12px;
+  margin: 5px 0;
+  text-align: center;
   text-shadow: 1px 1px 2px black, 0 0 25px blue, 0 0 5px darkblue;
+  line-height: 1.5;
 }
 
 canvas {
   background-color: green;
   color: white;
-  padding-left: 0;
-  padding-right: 0;
-  margin-left: auto;
-  margin-right: auto;
   display: block;
-  width: 800px;
   box-shadow: 1px 1px 2px black, 0 0 25px blue, 0 0 5px darkblue;
+  cursor: none;
 }
 
-button {
-  padding-left: 0;
-  padding-right: 0;
-  margin-left: auto;
-  margin-right: auto;
-  display: block;
+.game-audio {
   width: 800px;
-}
-
-.settings-panel {
-  background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
-  padding: 20px;
-  margin: 20px auto;
-  width: 760px;
-  border-radius: 15px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 15px;
+  height: 30px;
 }
 
 .setting-row {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 5px 0;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .setting-row label {
   color: white;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: bold;
   text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
 }
 
 .setting-row select,
 .setting-row input[type="number"] {
-  padding: 6px 10px;
+  padding: 6px 8px;
   border: none;
   border-radius: 5px;
   background-color: #ecf0f1;
   color: #2c3e50;
-  font-size: 14px;
-  min-width: 100px;
+  font-size: 12px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .setting-row select:focus,
@@ -108,19 +127,21 @@ button {
 }
 
 .setting-row input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   cursor: pointer;
 }
 
-.settings-panel .glow-on-hover {
-  margin-top: 10px;
-  width: 100%;
+.controls-info {
+  background: rgba(0, 0, 0, 0.2);
+  padding: 10px;
+  border-radius: 8px;
+  margin-top: auto;
 }
 
 .glow-on-hover {
-  width: 220px;
-  height: 50px;
+  width: 100%;
+  height: 40px;
   border: none;
   outline: none;
   color: #fff;
@@ -128,9 +149,10 @@ button {
   cursor: pointer;
   position: relative;
   z-index: 0;
-  border-radius: 10px;
-  font-size: 16px;
+  border-radius: 8px;
+  font-size: 14px;
   font-weight: bold;
+  margin-top: 5px;
 }
 
 .glow-on-hover:before {
@@ -147,7 +169,7 @@ button {
   animation: glowing 20s linear infinite;
   opacity: 0;
   transition: opacity .3s ease-in-out;
-  border-radius: 10px;
+  border-radius: 8px;
 }
 
 .glow-on-hover:active {
@@ -171,7 +193,7 @@ button {
   background: #111;
   left: 0;
   top: 0;
-  border-radius: 10px;
+  border-radius: 8px;
 }
 
 @keyframes glowing {
@@ -196,10 +218,14 @@ button {
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(0, 0, 0, 0.7);
+  background-color: rgba(0, 0, 0, 0.8);
   z-index: 1000;
   justify-content: center;
   align-items: center;
+}
+
+.popup-overlay.active {
+  display: flex;
 }
 
 .popup-content {
@@ -209,6 +235,7 @@ button {
   text-align: center;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
   animation: popupFadeIn 0.3s ease-out;
+  min-width: 350px;
 }
 
 .popup-content h2 {
@@ -226,9 +253,9 @@ button {
 }
 
 .popup-content .glow-on-hover {
-  margin: 10px;
+  margin: 8px;
   width: auto;
-  min-width: 150px;
+  min-width: 140px;
   display: inline-block;
 }
 
@@ -241,4 +268,9 @@ button {
     opacity: 1;
     transform: scale(1);
   }
+}
+
+/* Custom scrollbar for body if needed */
+body::-webkit-scrollbar {
+  display: none;
 }

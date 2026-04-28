@@ -62,6 +62,11 @@ let BALL_START_DY = 1.5;
 let PADDLE_P1_X = 10;
 let PADDLE_P2_X = 770;
 let initialDirection = 1;
+let lastWinner = null;
+let animationFrame = 0;
+
+// Mouse tracking - global
+let mouseY = 0;
 
 // Utils
 function coerceIn(value, min, max) {
@@ -112,6 +117,64 @@ function drawCenterLine() {
   ctx.setLineDash([]);
 }
 
+// Draw victory effect on canvas
+function drawVictoryEffect() {
+  if (!lastWinner) return;
+  
+  animationFrame++;
+  const pulse = Math.sin(animationFrame * 0.05) * 0.3 + 0.7;
+  const xOffset = Math.sin(animationFrame * 0.03) * 5;
+  
+  ctx.save();
+  ctx.globalAlpha = 0.2;
+  ctx.fillStyle = lastWinner === 'p1' ? '#3498db' : '#e74c3c';
+  ctx.fillRect(0, 0, CANVAS_WIDTH / 2, CANVAS_HEIGHT);
+  ctx.restore();
+  
+  ctx.save();
+  ctx.font = "bold 48px Arial";
+  ctx.textAlign = "center";
+  ctx.fillStyle = `rgba(255, 255, 255, ${pulse})`;
+  ctx.strokeStyle = "rgba(0, 0, 0, 0.8)";
+  ctx.lineWidth = 3;
+  
+  const sideText = lastWinner === 'p1' ? 'LEFT SIDE' : 'RIGHT SIDE';
+  ctx.strokeText(sideText + ' WINS!', CANVAS_WIDTH / 2 + xOffset, CANVAS_HEIGHT / 2);
+  ctx.fillText(sideText + ' WINS!', CANVAS_WIDTH / 2 + xOffset, CANVAS_HEIGHT / 2);
+  
+  ctx.font = "24px Arial";
+  ctx.fillStyle = `rgba(255, 255, 255, ${pulse * 0.8})`;
+  ctx.strokeText("Press B to continue or click buttons below", CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 50);
+  ctx.fillText("Press B to continue or click buttons below", CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 50);
+  
+  ctx.restore();
+}
+
+// Draw mouse cursor indicator
+function drawMouseIndicator() {
+  if (!config.mouseControl || gameEnded) return;
+  
+  const rect = canvas.getBoundingClientRect();
+  const scaleY = CANVAS_HEIGHT / rect.height;
+  const mouseCanvasY = mouseY * scaleY;
+  
+  ctx.save();
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.3)";
+  ctx.setLineDash([5, 5]);
+  ctx.beginPath();
+  ctx.moveTo(0, mouseCanvasY);
+  ctx.lineTo(CANVAS_WIDTH, mouseCanvasY);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  
+  ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
+  ctx.beginPath();
+  ctx.arc(30, mouseCanvasY, 5, 0, Math.PI * 2, true);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
 // Input - Keyboard
 window.addEventListener('keydown', function (event) {
   const code = event.code;
@@ -137,15 +200,26 @@ window.addEventListener('keyup', function (event) {
   }
 });
 
-// Input - Mouse
-canvas.addEventListener('mousemove', function (event) {
+// Input - Mouse (Global tracking)
+document.addEventListener('mousemove', function (event) {
   if (!config.mouseControl) return;
   
   const rect = canvas.getBoundingClientRect();
-  const scaleY = CANVAS_HEIGHT / rect.height;
-  const mouseY = (event.clientY - rect.top) * scaleY - PADDLE_HEIGHT / 2;
   
-  p1.paddle.setY(mouseY);
+  const relativeMouseY = event.clientY - rect.top;
+  
+  const scaleY = CANVAS_HEIGHT / rect.height;
+  const targetY = relativeMouseY * scaleY - PADDLE_HEIGHT / 2;
+  
+  p1.paddle.setY(targetY);
+  mouseY = relativeMouseY;
+});
+
+// Also track when mouse leaves/enters window
+document.addEventListener('mouseleave', function (event) {
+});
+
+document.addEventListener('mouseenter', function (event) {
 });
 
 // AI Controller
@@ -276,40 +350,44 @@ function checkWinningCondition() {
   if (gameEnded) return;
   
   if (p1.points >= config.winningScore) {
-    endGame('Player 1');
+    endGame('p1', 'Player 1');
   } else if (p2.points >= config.winningScore) {
-    endGame(config.gameMode === 'single' ? 'AI' : 'Player 2');
+    endGame('p2', config.gameMode === 'single' ? 'AI' : 'Player 2');
   }
 }
 
-function endGame(winner) {
+function endGame(side, winnerName) {
   gameEnded = true;
   paused = true;
+  lastWinner = side;
+  animationFrame = 0;
   
-  if (winner === 'Player 1' || winner === 'P1') {
+  if (side === 'p1') {
     gamesWon.p1++;
   } else {
     gamesWon.p2++;
   }
   
-  showVictoryPopup(winner);
+  showVictoryPopup(winnerName);
 }
 
 function showVictoryPopup(winner) {
   const popup = document.getElementById('victoryPopup');
   const winnerText = document.getElementById('winnerText');
   winnerText.textContent = `${winner} Wins this Game!`;
-  popup.style.display = 'block';
+  popup.classList.add('active');
 }
 
 function hideVictoryPopup() {
-  document.getElementById('victoryPopup').style.display = 'none';
+  document.getElementById('victoryPopup').classList.remove('active');
 }
 
 function resetGame() {
   hideVictoryPopup();
   gameEnded = false;
   paused = false;
+  lastWinner = null;
+  animationFrame = 0;
   
   PADDLE_HEIGHT = paddleSizeSettings[config.paddleSize];
   BALL_START_DX = difficultySettings[config.difficulty].dx;
@@ -393,12 +471,20 @@ function drawState() {
   p2.draw();
   p1.drawGamesWon('p1');
   p2.drawGamesWon('p2');
+  drawMouseIndicator();
+  
+  if (gameEnded) {
+    drawVictoryEffect();
+  }
 }
 
 function updateAndDrawState() {
-  if (paused) return;
-  updateState();
-  drawState();
+  if (!paused || gameEnded) {
+    if (!paused && !gameEnded) {
+      updateState();
+    }
+    drawState();
+  }
 }
 
 // Settings UI
