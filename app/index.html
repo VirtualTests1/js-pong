@@ -7,20 +7,79 @@
 
 <body>
     
-    <audio src="../assets/ambient-rainy-day.mp3" controls></audio>
+    <div class="game-container">
+        <!-- Left Panel: Settings -->
+        <div class="settings-panel">
+            <h3>Game Settings</h3>
+            
+            <div class="setting-row">
+                <label for="gameMode">Game Mode:</label>
+                <select id="gameMode" onchange="updateSettings()">
+                    <option value="single">Single Player (vs AI)</option>
+                    <option value="multi" selected>Multi Player</option>
+                </select>
+            </div>
+            
+            <div class="setting-row">
+                <label for="winningScore">Winning Score:</label>
+                <input type="number" id="winningScore" value="11" min="1" max="99" onchange="updateSettings()">
+            </div>
+            
+            <div class="setting-row">
+                <label for="difficulty">Difficulty:</label>
+                <select id="difficulty" onchange="updateSettings()">
+                    <option value="easy">Easy</option>
+                    <option value="normal" selected>Normal</option>
+                    <option value="hard">Hard</option>
+                </select>
+            </div>
+            
+            <div class="setting-row">
+                <label for="paddleSize">Paddle Size:</label>
+                <select id="paddleSize" onchange="updateSettings()">
+                    <option value="small">Small</option>
+                    <option value="normal" selected>Normal</option>
+                    <option value="large">Large</option>
+                </select>
+            </div>
+            
+            <div class="setting-row">
+                <label for="speedIncrease">Speed Increase on Hit:</label>
+                <input type="checkbox" id="speedIncrease" checked onchange="updateSettings()">
+            </div>
+            
+            <div class="setting-row">
+                <label for="mouseControl">Mouse Control (P1):</label>
+                <input type="checkbox" id="mouseControl" onchange="updateSettings()">
+            </div>
+            
+            <button class="glow-on-hover" type="button" onclick="fullReset()">Reset Game</button>
+            
+            <div class="controls-info">
+                <h4>How to play:</h4>
+                <p>Player 1: W/S keys<br>Player 2: Arrow Up/Down<br>Pause: B key</p>
+            </div>
+        </div>
 
-    <button class="glow-on-hover" type="button" onClick="window.location.href=window.location.href">Reset Game</button>
+        <!-- Right Panel: Game Canvas -->
+        <div class="game-area">
+            <canvas id="myCanvas" width="800" height="500" style="border:1px solid" />
+            
+            <audio class="game-audio" src="../assets/ambient-rainy-day.mp3" controls></audio>
+        </div>
+    </div>
 
-    <h4>How to play:</h4>
-
-    <p> Player 1 controls paddle using W (up) and S (down), player 2 using ArrowUP (up) and ArrowDown (down),
-        start/pause with B</p>
-       
-    <canvas id="myCanvas" width="800" height="500" style="border:1px solid" />
+    <!-- Victory Popup -->
+    <div id="victoryPopup" class="popup-overlay">
+        <div class="popup-content">
+            <h2 id="winnerText">Wins!</h2>
+            <p>Congratulations!</p>
+            <button class="glow-on-hover" type="button" onclick="resetGame()">Play Again</button>
+            <button class="glow-on-hover" type="button" onclick="fullReset(); hideVictoryPopup()">New Match</button>
+        </div>
+    </div>
 
     <script src="javaScript.js"></script>
-
-
 
 </body>
 
